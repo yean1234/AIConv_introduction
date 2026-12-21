@@ -283,6 +283,8 @@ a { color: inherit; }
 
 .pin {
   position: absolute;
+  left: var(--x);
+  top: var(--y);
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -382,7 +384,7 @@ a { color: inherit; }
 
 @media (max-width: 640px) {
   .island { aspect-ratio: 4 / 3.4; border-radius: 26px; }
-  .pin { width: 19%; }
+  .pin { left: var(--mx); top: var(--my); width: 19%; }
   .pin[data-rec='school'] { width: 24%; }
   .pin__label { padding: 2px 8px 3px; }
   .pin__label small { display: none; }
@@ -482,7 +484,12 @@ a { color: inherit; }
   border-radius: var(--r-md);
   background: var(--card);
 }
-.stat__v { font-family: var(--hand); font-weight: 700; font-size: 38px; line-height: 1; color: var(--v-ink); }
+.stat__v { font-family: var(--hand); font-weight: 700; font-size: 38px; line-height: 1; color: var(--v-ink); white-space: nowrap; }
+@media (max-width: 480px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .stat__v { font-size: 32px; }
+}
 .stat__u { margin-left: 4px; font-family: var(--font); font-size: 14px; font-weight: 600; }
 .stat__k { margin-top: 6px; font-size: 12.5px; color: var(--ink-soft); word-break: keep-all; }
 
@@ -564,6 +571,7 @@ a { color: inherit; }
   background: var(--v-fill);
   transform: rotate(-4deg);
 }
+.side__head > div { flex: 1 1 0; min-width: 0; }
 .side__floor { display: inline-block; margin-bottom: 2px; font-size: 12px; font-weight: 700; color: var(--v-ink); }
 .side h2 { margin: 0; font-family: var(--hand); font-weight: 700; font-size: clamp(28px, 3.2vw, 36px); line-height: 1.1; word-break: keep-all; }
 .side__orig { margin: 2px 0 0 !important; font-size: 13.5px; color: var(--ink-soft) !important; }
@@ -657,6 +665,12 @@ a.info-card--village:hover { transform: translateY(-4px) rotate(-0.5deg); }
 .credits dt { font-size: 14.5px; font-weight: 600; white-space: nowrap; }
 .credits .leader { flex: 1; min-width: 20px; border-bottom: 2.5px dotted rgba(43, 38, 34, 0.35); transform: translateY(-4px); }
 .credits dd { margin: 0; text-align: right; font-weight: 700; word-break: keep-all; }
+@media (max-width: 560px) {
+  .credits > div { flex-wrap: wrap; row-gap: 2px; }
+  .credits .leader { display: none; }
+  .credits dt { flex-basis: 100%; font-size: 13px; color: var(--ink-soft); white-space: normal; }
+  .credits dd { text-align: left; }
+}
 
 .table-wrap { margin: 16px 0; overflow-x: auto; border: 2px solid var(--ink); border-radius: var(--r-sm); }
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; background: var(--card); }
@@ -664,6 +678,16 @@ th, td { padding: 12px 16px; text-align: left; vertical-align: top; border-botto
 th { font-weight: 700; font-size: 13px; background: var(--v-tint); white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }
 td:first-child { font-weight: 600; }
+/* 좁은 화면: 표를 행마다 카드로 쌓고, 열 이름은 각 칸 앞에 붙인다 */
+@media (max-width: 560px) {
+  .table-wrap { overflow: visible; }
+  .table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; }
+  .table-wrap tr { padding: 10px 14px; border-bottom: 1.5px solid rgba(43, 38, 34, 0.18); }
+  .table-wrap tr:last-child { border-bottom: 0; }
+  .table-wrap td { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 10px; padding: 4px 0; border: 0; }
+  .table-wrap td::before { content: attr(data-label); font-size: 12px; font-weight: 700; color: var(--ink-soft); padding-top: 2px; }
+}
 
 /* ───────────────────────── 과목 진열대 ───────────────────────── */
 .tracklist { margin: 8px 0 18px; }
@@ -777,11 +801,23 @@ td:first-child { font-weight: 600; }
 .tl-legend i { width: 20px; height: 14px; border: 2px solid var(--ink); border-radius: 5px; background: var(--card); }
 .tl-legend .l-req { background: var(--v-fill); }
 .tl-legend .l-other { border-style: dashed; background: none; }
+.tl-item__when { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 좁은 화면: 8학기 표 대신 영역별 목록 + 학기 글자 */
+@media (max-width: 640px) {
+  .tl-grid { min-width: 0; }
+  .tl-row--head { display: none; }
+  .tl-row { grid-template-columns: 1fr; }
+  .tl-row__label { border-right: 0; padding-bottom: 0; }
+  .tl-cells { display: flex; flex-direction: column; align-items: stretch; }
+  .tl-item { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; text-align: left; font-size: 13.5px; }
+  .tl-item__when { position: static; width: auto; height: auto; overflow: visible; clip: auto; flex: none; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+}
 
 /* ───────────────────────── 선수과목 플로우 ───────────────────────── */
 .flow { display: grid; gap: 10px; margin: 14px 0 18px; }
 .flow__row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px; border: 2px solid var(--ink); border-radius: var(--r-sm); background: var(--paper); }
 .flow__label { font-size: 12.5px; font-weight: 700; color: var(--v-ink); min-width: 86px; }
+@media (max-width: 560px) { .flow__label { flex-basis: 100%; } }
 .flow__chip { padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .flow__arrow { font-weight: 700; color: var(--ink-soft); }
 .flow__group { display: inline-flex; flex-direction: column; gap: 4px; padding: 6px; border: 2px dashed rgba(43, 38, 34, 0.4); border-radius: 18px; }

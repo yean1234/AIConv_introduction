@@ -196,9 +196,10 @@
     const pins = RECORDS.map((rec) => {
       const v = village(rec);
       if (!v.pin) return '';
+      const [mx, my] = v.pinMobile || v.pin;
       return `
         <a class="pin${v.char ? '' : ' pin--board'}" href="#/${rec.id}" data-rec="${rec.id}" data-theme="${v.theme}"
-           style="left:${v.pin[0]}%;top:${v.pin[1]}%" aria-label="${esc(v.name)} — ${esc(rec.title)}">
+           style="--x:${v.pin[0]}%;--y:${v.pin[1]}%;--mx:${mx}%;--my:${my}%" aria-label="${esc(v.name)} — ${esc(rec.title)}">
           ${charImg(v.char, 'pin__char')}
           <span class="pin__label" aria-hidden="true"><b>${esc(v.name)}</b><small>${esc(pinNote(rec))}</small></span>
         </a>`;
@@ -295,15 +296,17 @@
     const years = [1, 2, 3, 4].map((y, i) =>
       `<div class="tl-year" style="grid-column:${i * 2 + 1} / span 2">${y}학년${phases ? `<small>${esc(phases[i])}</small>` : ''}</div>`).join('');
     const sems = SEMS.map((s, i) => `<div class="tl-head-cell" style="grid-row:2;grid-column:${i + 1}">${s}</div>`).join('');
+    // 모바일에선 표 대신 목록으로 보이므로 학기 글자(tl-item__when)를 함께 둔다
+    const when = (s, e) => SEMS[s - 1] + (e > s ? ` ~ ${SEMS[e - 1]}` : '');
     const rows = lanes.map((lane) => `
       <div class="tl-row">
         <div class="tl-row__label">${esc(lane.name)}</div>
         <div class="tl-cells">${lane.items.map(([n, s, e, tag]) =>
-          `<div class="tl-item${tag ? ` tl-item--${tag}` : ''}" style="grid-column:${s} / ${e + 1}">${esc(n)}</div>`).join('')}</div>
+          `<div class="tl-item${tag ? ` tl-item--${tag}` : ''}" style="grid-column:${s} / ${e + 1}"><span>${esc(n)}</span><small class="tl-item__when">${when(s, e)}</small></div>`).join('')}</div>
       </div>`).join('');
     return `
       <div class="tl-scroll"><div class="tl-grid">
-        <div class="tl-row"><div class="tl-row__label"></div><div class="tl-cells tl-cells--head">${years}${sems}</div></div>
+        <div class="tl-row tl-row--head"><div class="tl-row__label"></div><div class="tl-cells tl-cells--head">${years}${sems}</div></div>
         ${rows}
       </div></div>`;
   }
@@ -357,7 +360,7 @@
       case 'facts': return `<dl class="facts">${b.items.map((f) => `<div><dt>${esc(f.k)}</dt><dd>${md(f.v)}</dd></div>`).join('')}</dl>`;
       case 'stats': return `<div class="stats">${b.items.map((s) => `<div class="stat"><div class="stat__v">${esc(s.v)}<span class="stat__u">${esc(s.u)}</span></div><div class="stat__k">${esc(s.k)}</div></div>`).join('')}</div>`;
       case 'credits': return `<dl class="credits">${b.items.map(([k2, v]) => `<div><dt>${esc(k2)}</dt><span class="leader"></span><dd>${md(v)}</dd></div>`).join('')}</dl>`;
-      case 'table': return `<div class="table-wrap"><table><thead><tr>${b.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      case 'table': return `<div class="table-wrap"><table><thead><tr>${b.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c, i) => `<td data-label="${esc(b.head[i] || '')}">${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
       case 'cards': return `<div class="cards${b.compact ? ' cards--compact' : ''}">${b.items.map((c) => {
         const target = c.href && RECORDS.find((r) => `#/${r.id}` === c.href);
         const tv = target && village(target);

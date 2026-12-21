@@ -6,6 +6,7 @@
  *   char   : assets/chars/<char>.png  (없으면 null → 게시판 그림)
  *   theme  : styles.css의 [data-theme] 값 (hachi · usagi · chii · plaza)
  *   pin    : 섬 지도 위 위치 [x%, y%]
+ *   pinMobile : (선택) 좁은 화면(640px 이하)에서 쓸 위치 — 이름표가 겹칠 때만
  *   greet  : 마을 입구 대사. { who, theme, text }  — text의 {tagline}은 data.js의 tagline으로 바뀜
  *   places : 섹션 id → 장소 이름  또는  [장소 이름, 아이콘]
  *   kind   : (선택) 히어로 태그 — data.js의 kind 대신 표시
@@ -26,6 +27,7 @@ const VILLAGES = {
     char: 'trio',
     theme: 'plaza',
     pin: [41, 47],
+    pinMobile: [45, 50],
     floors: { A: '1층 · 학부 이야기', B: '2층 · 수강 규칙 창구' },
     leads: { majors: '세 마을, 세 개의 전공. 마을을 눌러 바로 놀러 가 보세요.' },
     greet: [
@@ -122,6 +124,7 @@ const VILLAGES = {
     char: null,
     theme: 'plaza',
     pin: [60, 49],
+    pinMobile: [75, 62],
     kind: '26-2 학부 소식',
     greet: [
       say('hachiware', '광장 게시판이야! 이번 학기 학부 소식이 여기 다 붙어 있어.'),
